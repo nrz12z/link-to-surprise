@@ -1,0 +1,205 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidProposalId(id) {
+      return id is string && id.size() >= 4 && id.size() <= 32 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidProposal(data, proposalId) {
+      return data.keys().hasAll([
+          'proposalId', 'creatorUid', 'herName', 'myName', 'greeting', 'question',
+          'yesText', 'noText', 'successHeading', 'successMessage', 'status',
+          'escapeAttempts', 'viewCount', 'hasLetter', 'letterOpened',
+          'createdAt', 'updatedAt', 'firstOpenedAt', 'respondedAt', 'letterSentAt', 'letterOpenedAt'
+        ])
+        && data.keys().hasOnly([
+          'proposalId', 'creatorUid', 'herName', 'myName', 'greeting', 'question',
+          'yesText', 'noText', 'successHeading', 'successMessage', 'songUrl', 'creatorLetter',
+          'status', 'escapeAttempts', 'viewCount', 'hasLetter', 'letterOpened',
+          'createdAt', 'updatedAt', 'firstOpenedAt', 'respondedAt', 'letterSentAt', 'letterOpenedAt'
+        ])
+        && data.proposalId == proposalId
+        && isValidProposalId(data.proposalId)
+        && isValidId(data.creatorUid)
+        && data.herName is string && data.herName.size() >= 1 && data.herName.size() <= 60
+        && data.myName is string && data.myName.size() <= 60
+        && data.greeting is string && data.greeting.size() >= 1 && data.greeting.size() <= 120
+        && data.question is string && data.question.size() >= 1 && data.question.size() <= 200
+        && data.yesText is string && data.yesText.size() >= 1 && data.yesText.size() <= 40
+        && data.noText is string && data.noText.size() >= 1 && data.noText.size() <= 40
+        && data.successHeading is string && data.successHeading.size() >= 1 && data.successHeading.size() <= 120
+        && data.successMessage is string && data.successMessage.size() >= 1 && data.successMessage.size() <= 300
+        && (!('songUrl' in data) || (data.songUrl is string && data.songUrl.size() <= 300))
+        && (!('creatorLetter' in data) || (data.creatorLetter is string && data.creatorLetter.size() <= 2000))
+        && data.status in ['pending', 'accepted', 'declined']
+        && data.escapeAttempts is int && data.escapeAttempts >= 0 && data.escapeAttempts <= 999
+        && data.viewCount is int && data.viewCount >= 0 && data.viewCount <= 1000000
+        && data.hasLetter is bool
+        && data.letterOpened is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (data.firstOpenedAt == null || data.firstOpenedAt is timestamp)
+        && (data.respondedAt == null || data.respondedAt is timestamp)
+        && (data.letterSentAt == null || data.letterSentAt is timestamp)
+        && (data.letterOpenedAt == null || data.letterOpenedAt is timestamp);
+    }
+
+    function isValidLetter(data, proposalId) {
+      return data.keys().hasAll(['proposalId', 'creatorUid', 'senderName', 'message', 'createdAt'])
+        && data.keys().hasOnly(['proposalId', 'creatorUid', 'senderName', 'message', 'createdAt'])
+        && data.proposalId == proposalId
+        && isValidProposalId(data.proposalId)
+        && isValidId(data.creatorUid)
+        && data.senderName is string && data.senderName.size() <= 60
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidViewEvent(data, proposalId) {
+      return data.keys().hasAll(['proposalId', 'creatorUid', 'deviceType', 'openedAt'])
+        && data.keys().hasOnly(['proposalId', 'creatorUid', 'deviceType', 'openedAt'])
+        && data.proposalId == proposalId
+        && isValidProposalId(data.proposalId)
+        && isValidId(data.creatorUid)
+        && data.deviceType in ['mobile', 'tablet', 'desktop']
+        && data.openedAt is timestamp;
+    }
+
+    // --- Collection: Proposals ---
+    match /proposals/{proposalId} {
+      allow get: if isValidProposalId(proposalId);
+      allow list: if true;
+
+      allow create: if isValidProposalId(proposalId)
+        && isValidProposal(incoming(), proposalId)
+        && incoming().status == 'pending'
+        && incoming().escapeAttempts == 0
+        && incoming().viewCount == 0
+        && incoming().hasLetter == false
+        && incoming().letterOpened == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().firstOpenedAt == null
+        && incoming().respondedAt == null
+        && incoming().letterSentAt == null
+        && incoming().letterOpenedAt == null;
+
+      allow update: if isValidProposalId(proposalId)
+        && isValidProposal(incoming(), proposalId)
+        && incoming().proposalId == existing().proposalId
+        && incoming().creatorUid == existing().creatorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Record view event (recipient opens link)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['viewCount', 'firstOpenedAt', 'updatedAt'])
+            && incoming().viewCount == existing().viewCount + 1
+            && (
+              (existing().firstOpenedAt == null && incoming().firstOpenedAt == request.time)
+              || (existing().firstOpenedAt != null && incoming().firstOpenedAt == existing().firstOpenedAt)
+            )
+          )
+          ||
+          // Action 2: Track playful NO escape attempt while pending
+          (
+            existing().status == 'pending'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['escapeAttempts', 'updatedAt'])
+            && incoming().escapeAttempts == existing().escapeAttempts + 1
+          )
+          ||
+          // Action 3: Submit final YES or NO answer while pending (terminal lock)
+          (
+            existing().status == 'pending'
+            && incoming().status in ['accepted', 'declined']
+            && incoming().respondedAt == request.time
+            && incoming().escapeAttempts >= existing().escapeAttempts
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'respondedAt', 'escapeAttempts', 'updatedAt'])
+          )
+          ||
+          // Action 4: Atomically flag letter sent alongside creating letters/reply
+          (
+            existing().status == 'accepted'
+            && existing().hasLetter == false
+            && incoming().hasLetter == true
+            && incoming().letterSentAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['hasLetter', 'letterSentAt', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/proposals/$(proposalId)/letters/reply)
+          )
+          ||
+          // Action 5: Creator opens the sealed envelope
+          (
+            existing().hasLetter == true
+            && existing().letterOpened == false
+            && incoming().letterOpened == true
+            && incoming().letterOpenedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['letterOpened', 'letterOpenedAt', 'updatedAt'])
+          )
+          ||
+          // Action 6: Creator edits proposal text while still pending
+          (
+            existing().status == 'pending'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'herName', 'myName', 'greeting', 'question', 'yesText', 'noText',
+              'successHeading', 'successMessage', 'songUrl', 'creatorLetter', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidProposalId(proposalId);
+
+      // --- Subcollection: Love Letters ---
+      match /letters/{letterId} {
+        allow get: if isValidProposalId(proposalId) && isValidId(letterId);
+        allow list: if isValidProposalId(proposalId);
+
+        allow create: if isValidProposalId(proposalId)
+          && letterId == 'reply'
+          && isValidLetter(incoming(), proposalId)
+          && get(/databases/$(database)/documents/proposals/$(proposalId)).data.status == 'accepted'
+          && incoming().creatorUid == get(/databases/$(database)/documents/proposals/$(proposalId)).data.creatorUid
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+        allow delete: if isValidProposalId(proposalId) && isValidId(letterId);
+      }
+
+      // --- Subcollection: View Events ---
+      match /views/{viewId} {
+        allow get: if isValidProposalId(proposalId) && isValidId(viewId);
+        allow list: if isValidProposalId(proposalId);
+
+        allow create: if isValidProposalId(proposalId)
+          && isValidId(viewId)
+          && isValidViewEvent(incoming(), proposalId)
+          && exists(/databases/$(database)/documents/proposals/$(proposalId))
+          && incoming().creatorUid == get(/databases/$(database)/documents/proposals/$(proposalId)).data.creatorUid
+          && incoming().openedAt == request.time;
+
+        allow update: if false;
+        allow delete: if isValidProposalId(proposalId) && isValidId(viewId);
+      }
+    }
+  }
+}
