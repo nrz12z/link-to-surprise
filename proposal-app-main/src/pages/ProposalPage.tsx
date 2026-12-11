@@ -11,6 +11,7 @@ import {
   subscribeToProposal,
 } from '../services/proposalService';
 import { ProposalDoc, ProposalStatus } from '../types';
+import { usePageMeta } from '../utils/seo';
 
 interface ProposalPageProps {
   proposalId: string;
@@ -22,6 +23,13 @@ export function ProposalPage({ proposalId, isPreview, onNavigate }: ProposalPage
   const [proposal, setProposal] = useState<ProposalDoc | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+
+  usePageMeta({
+    title: proposal ? `A Surprise for ${proposal.herName} — HeartNote` : 'Your HeartNote Surprise',
+    description: 'Open a private personalized HeartNote card.',
+    path: `/p/${proposalId}`,
+    noindex: true,
+  });
 
   const [localStatus, setLocalStatus] = useState<ProposalStatus | null>(null);
   const [localEscapes, setLocalEscapes] = useState<number>(0);
@@ -71,7 +79,7 @@ export function ProposalPage({ proposalId, isPreview, onNavigate }: ProposalPage
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FFE8EE] flex items-center justify-center p-4">
-        <p className="text-sm font-medium text-[#8E5267]">Opening your Valentine surprise...</p>
+        <p className="text-sm font-medium text-[#8E5267]">Opening your HeartNote surprise...</p>
       </div>
     );
   }
@@ -85,7 +93,7 @@ export function ProposalPage({ proposalId, isPreview, onNavigate }: ProposalPage
             Proposal not found
           </h1>
           <p className="text-sm text-[#8E5267] leading-relaxed">
-            This Valentine link may have expired or been removed by its creator.
+            This proposal link may be invalid or may have been removed by its creator.
           </p>
           <button
             type="button"
@@ -206,7 +214,7 @@ export function ProposalPage({ proposalId, isPreview, onNavigate }: ProposalPage
 
       <footer className="relative z-20 pb-4 px-4 text-center">
         <p className="text-xs font-medium text-[#9E6B7E] py-2">
-          Once you lose anyone you will lose forever
+          Made with HeartNote ♥
         </p>
       </footer>
     </div>

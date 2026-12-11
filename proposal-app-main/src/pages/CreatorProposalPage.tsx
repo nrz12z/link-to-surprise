@@ -20,6 +20,7 @@ import {
   buildWhatsAppShareUrl,
   formatTimestamp,
 } from '../utils/proposalUtils';
+import { usePageMeta } from '../utils/seo';
 
 interface CreatorProposalPageProps {
   proposalId: string;
@@ -31,6 +32,15 @@ export function CreatorProposalPage({ proposalId, onNavigate }: CreatorProposalP
   const [letter, setLetter] = useState<LoveLetterDoc | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+
+  usePageMeta({
+    title: proposal
+      ? `Proposal for ${proposal.herName} — Creator Analytics | HeartNote`
+      : 'Creator Analytics — HeartNote',
+    description: 'Private HeartNote creator analytics and sealed reply envelope.',
+    path: `/creator/${proposalId}`,
+    noindex: true,
+  });
 
   useEffect(() => {
     setLoading(true);

@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /guides
+Allow: /faq
+Allow: /about
+Allow: /contact
+Allow: /privacy
+Allow: /terms
+
+Disallow: /p/
+Disallow: /creator/
+Disallow: /dashboard
+
+Sitemap: https://link-to-surprise.vercel.app/sitemap.xml

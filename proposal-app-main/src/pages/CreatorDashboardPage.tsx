@@ -3,6 +3,7 @@ import { Copy, Check, Mail, Plus, Trash2, ArrowRight } from 'lucide-react';
 import { deleteProposal, subscribeToCreatorProposals } from '../services/proposalService';
 import { ProposalDoc } from '../types';
 import { buildPublicProposalUrl, formatTimestamp, getCreatorId } from '../utils/proposalUtils';
+import { usePageMeta } from '../utils/seo';
 
 interface CreatorDashboardPageProps {
   onNavigate: (path: string) => void;
@@ -12,6 +13,13 @@ export function CreatorDashboardPage({ onNavigate }: CreatorDashboardPageProps) 
   const [proposals, setProposals] = useState<ProposalDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  usePageMeta({
+    title: 'My Proposals — HeartNote',
+    description: 'Manage your HeartNote proposal links, view counts, and sealed reply envelopes.',
+    path: '/dashboard',
+    noindex: true,
+  });
 
   useEffect(() => {
     setLoading(true);

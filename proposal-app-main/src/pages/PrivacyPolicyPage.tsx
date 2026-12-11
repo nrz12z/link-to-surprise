@@ -1,21 +1,35 @@
-import { ShieldCheck, Database, Cookie, Megaphone, Mail, ArrowLeft } from 'lucide-react';
+import type { MouseEvent } from 'react';
+import { ShieldCheck, Database, Cookie, Megaphone, Mail, ArrowLeft, Clock } from 'lucide-react';
+import { usePageMeta } from '../utils/seo';
 
 interface PrivacyPolicyPageProps {
   onNavigate: (path: string) => void;
 }
 
 export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
+  usePageMeta({
+    title: 'Privacy Policy — HeartNote',
+    description:
+      'Learn what data HeartNote stores in Cloud Firestore and browser localStorage, how link deletion works, and how Google AdSense and third-party embeds are handled.',
+    path: '/privacy',
+  });
+
+  const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <div className="mb-6">
-        <button
-          type="button"
-          onClick={() => onNavigate('/')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8E6272] hover:text-[#3B1D2A] transition-colors cursor-pointer py-1"
+        <a
+          href="/"
+          onClick={(e) => handleNavClick(e, '/')}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8E6272] hover:text-[#3B1D2A] transition-colors py-1"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Home</span>
-        </button>
+        </a>
       </div>
 
       <article className="bg-white rounded-3xl p-6 sm:p-10 border border-[#F6D6DF] shadow-[0_12px_36px_-12px_rgba(190,45,86,0.12)] space-y-8">
@@ -28,7 +42,7 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
             Privacy Policy
           </h1>
           <p className="text-xs sm:text-sm text-[#8E6272]">
-            Effective Date: November 29, 2026
+            Effective Date: December 10, 2026
           </p>
         </header>
 
@@ -36,7 +50,7 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
           <p>
             HeartNote respects your privacy. This Privacy Policy explains accurately what data
             this website collects, stores, and uses when you create, view, or respond to a
-            Valentine proposal card.
+            proposal card or read our guides.
           </p>
           <p>
             HeartNote does <strong>not</strong> require user accounts, sign-in, passwords, phone
@@ -51,8 +65,8 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
           </h2>
           <div className="space-y-3 text-sm text-[#5C3344] leading-relaxed">
             <p>
-              When you use HeartNote, only the information needed to run the proposal card
-              experience is stored in <strong>Google Cloud Firestore</strong>:
+              When you use the HeartNote card generator, only the information needed to run the
+              proposal card experience is stored in <strong>Google Cloud Firestore</strong>:
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
@@ -80,24 +94,37 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
                 <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">mobile</code>,{' '}
                 <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">tablet</code>, or{' '}
                 <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">desktop</code>,
-                based on browser window width) and an <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">openedAt</code> timestamp.
+                based on browser window width) and an{' '}
+                <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">openedAt</code> timestamp.
                 HeartNote does not collect IP addresses, GPS location, or user account profiles in
                 application code.
               </li>
             </ul>
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="font-display text-xl font-semibold text-[#3B1D2A] flex items-center gap-2">
+            <Clock className="w-5 h-5 text-[#E13B67] shrink-0" />
+            <span>2. Retention, Link Expiration &amp; Deletion</span>
+          </h2>
+          <div className="space-y-2.5 text-sm text-[#5C3344] leading-relaxed">
+            <p>
+              HeartNote does <strong>not</strong> set an automatic time-based expiration on
+              generated proposal links. Proposal documents remain stored in Google Cloud Firestore
+              so recipients can revisit their keepsake until deleted.
+            </p>
             <p>
               Creators can delete any proposal they created at any time from the{' '}
               <a
                 href="/dashboard"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/dashboard');
-                }}
+                onClick={(e) => handleNavClick(e, '/dashboard')}
                 className="font-semibold text-[#E13B67] underline underline-offset-2"
               >
                 My Proposals
               </a>{' '}
-              page.
+              page. If you cleared your browser storage or received a link you want removed, you
+              can email us with the proposal link ID and we will delete it promptly.
             </p>
           </div>
         </section>
@@ -105,7 +132,7 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
         <section className="space-y-3">
           <h2 className="font-display text-xl font-semibold text-[#3B1D2A] flex items-center gap-2">
             <Cookie className="w-5 h-5 text-[#E13B67] shrink-0" />
-            <span>2. Browser Storage &amp; Cookies</span>
+            <span>3. Browser Storage &amp; Cookies</span>
           </h2>
           <div className="space-y-2.5 text-sm text-[#5C3344] leading-relaxed">
             <p>
@@ -113,16 +140,17 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
               <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">
                 heartnote_creator_id
               </code>
-              ) in your browser&apos;s <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">localStorage</code> so your{' '}
-              <strong>My Proposals</strong> dashboard can display links created from your browser
-              without requiring a login.
+              ) in your browser&apos;s{' '}
+              <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">localStorage</code>{' '}
+              so your <strong>My Proposals</strong> dashboard can display links created from your
+              browser without requiring a login.
             </p>
             <p>
               HeartNote application code does not set custom tracking cookies. However, third-party
               services and advertising partners described below may set or read cookies,{' '}
-              <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">localStorage</code>, or
-              similar browser technologies when loaded. You can clear or block cookies and site data
-              at any time in your browser settings.
+              <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">localStorage</code>,
+              or similar browser technologies when loaded. You can clear or block cookies and site
+              data at any time in your browser settings.
             </p>
           </div>
         </section>
@@ -130,7 +158,7 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
         <section className="space-y-3">
           <h2 className="font-display text-xl font-semibold text-[#3B1D2A] flex items-center gap-2">
             <Megaphone className="w-5 h-5 text-[#E13B67] shrink-0" />
-            <span>3. Advertising Technologies &amp; Third-Party Services</span>
+            <span>4. Advertising Technologies &amp; Third-Party Services</span>
           </h2>
           <div className="space-y-3 text-sm text-[#5C3344] leading-relaxed">
             <p>HeartNote interacts with the following third-party services:</p>
@@ -140,13 +168,15 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
                 counts, and reply notes so shareable links work across devices.
               </li>
               <li>
-                <strong>Google AdSense (when configured):</strong> HeartNote supports displaying ads
-                served by Google AdSense (<code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">pagead2.googlesyndication.com</code>).
-                All advertisements appear in clearly designated advertising areas labelled &ldquo;Advertisement&rdquo;.
-                Viewing or clicking advertisements is never required to create, view, or respond to proposal cards.
-                Third-party vendors, including Google, may use cookies to serve ads based on a
-                user&apos;s prior visits to this website or other websites. You may opt out of
-                personalized advertising by visiting{' '}
+                <strong>Google AdSense (when approved and enabled):</strong> HeartNote restricts
+                Google AdSense display units (
+                <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">pagead2.googlesyndication.com</code>)
+                exclusively to informational guide articles in clearly designated sections labeled
+                &ldquo;Advertisement&rdquo;. Google ads are never loaded on proposal creation
+                screens, generated proposal links, interactive YES/NO screens, celebration views,
+                or error pages. Third-party vendors, including Google, may use cookies to serve ads
+                based on a user&apos;s prior visits to this website or other websites. You may opt
+                out of personalized advertising by visiting{' '}
                 <a
                   href="https://adssettings.google.com"
                   target="_blank"
@@ -175,8 +205,8 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
               <li>
                 <strong>Google Fonts &amp; WhatsApp Sharing:</strong> Typography is loaded from
                 Google Fonts, and clicking &ldquo;Share on WhatsApp&rdquo; opens{' '}
-                <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">wa.me</code> with
-                your share text only when you explicitly click that button.
+                <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">wa.me</code>{' '}
+                with your share text only when you explicitly click that button.
               </li>
             </ul>
           </div>
@@ -185,7 +215,7 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
         <section className="space-y-3">
           <h2 className="font-display text-xl font-semibold text-[#3B1D2A] flex items-center gap-2">
             <Mail className="w-5 h-5 text-[#E13B67] shrink-0" />
-            <span>4. Contact Us About Privacy</span>
+            <span>5. Contact Us About Privacy</span>
           </h2>
           <div className="space-y-2.5 text-sm text-[#5C3344] leading-relaxed">
             <p>
@@ -200,10 +230,7 @@ export function PrivacyPolicyPage({ onNavigate }: PrivacyPolicyPageProps) {
               or visit our{' '}
               <a
                 href="/contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/contact');
-                }}
+                onClick={(e) => handleNavClick(e, '/contact')}
                 className="font-semibold text-[#E13B67] underline underline-offset-2"
               >
                 Contact Us

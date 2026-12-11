@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { toPng } from 'html-to-image';
 import { Download, Share2, Check } from 'lucide-react';
 import { ProposalDoc } from '../types';
 import { buildPublicProposalUrl, formatTimestamp } from '../utils/proposalUtils';
@@ -46,6 +45,7 @@ export function ValentineReceipt({ proposal, letterSentOverride }: ValentineRece
     if (!receiptRef.current || downloading) return;
     setDownloading(true);
     try {
+      const { toPng } = await import('html-to-image');
       const dataUrl = await toPng(receiptRef.current, {
         cacheBust: true,
         pixelRatio: 2,

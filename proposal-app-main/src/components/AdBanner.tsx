@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AD_CONFIG, hasAdSenseConfig } from '../config/ads';
+import { AD_CONFIG, hasAdSenseConfig, isAdAllowedOnPath } from '../config/ads';
 
 declare global {
   interface Window {
@@ -9,6 +9,7 @@ declare global {
 
 interface AdBannerProps {
   className?: string;
+  pathname?: string;
 }
 
 function ensureAdSenseScript(client: string) {
@@ -25,9 +26,12 @@ function ensureAdSenseScript(client: string) {
   document.head.appendChild(script);
 }
 
-export function AdBanner({ className = '' }: AdBannerProps) {
+export function AdBanner({ className = '', pathname }: AdBannerProps) {
   const pushedRef = useRef(false);
-  const configured = hasAdSenseConfig();
+  const currentPath =
+    pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '');
+  const allowedPath = isAdAllowedOnPath(currentPath);
+  const configured = hasAdSenseConfig() && allowedPath;
 
   useEffect(() => {
     if (!configured || pushedRef.current) return;
@@ -41,6 +45,7 @@ export function AdBanner({ className = '' }: AdBannerProps) {
     }
   }, [configured]);
 
+  // Never render placeholder, test, or unapproved ad containers.
   if (!configured) {
     return null;
   }
@@ -48,9 +53,9 @@ export function AdBanner({ className = '' }: AdBannerProps) {
   return (
     <aside
       aria-label="Advertisement"
-      className={`w-full overflow-hidden rounded-2xl bg-white border border-[#F6D6DF] p-3 sm:p-4 ${className}`}
+      className={`w-full overflow-hidden rounded-2xl bg-[#FFFDFD] border border-[#F6D6DF] p-4 sm:p-5 ${className}`}
     >
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9E6B7E] text-center mb-2">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9E6B7E] text-center mb-2.5">
         Advertisement
       </div>
       <ins

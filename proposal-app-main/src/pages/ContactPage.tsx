@@ -1,21 +1,35 @@
+import type { MouseEvent } from 'react';
 import { Mail, ArrowLeft, HeartHandshake } from 'lucide-react';
+import { usePageMeta } from '../utils/seo';
 
 interface ContactPageProps {
   onNavigate: (path: string) => void;
 }
 
 export function ContactPage({ onNavigate }: ContactPageProps) {
+  usePageMeta({
+    title: 'Contact Us — HeartNote',
+    description:
+      'Contact HeartNote by email for feedback, bug reports, link removal requests, or privacy questions.',
+    path: '/contact',
+  });
+
+  const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
   return (
     <main className="max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       <div className="mb-6">
-        <button
-          type="button"
-          onClick={() => onNavigate('/')}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8E6272] hover:text-[#3B1D2A] transition-colors cursor-pointer py-1"
+        <a
+          href="/"
+          onClick={(e) => handleNavClick(e, '/')}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8E6272] hover:text-[#3B1D2A] transition-colors py-1"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Home</span>
-        </button>
+        </a>
       </div>
 
       <section className="bg-white rounded-3xl p-6 sm:p-10 border border-[#F6D6DF] shadow-[0_12px_36px_-12px_rgba(190,45,86,0.12)] space-y-6">
@@ -28,8 +42,8 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
             Contact Us
           </h1>
           <p className="text-sm sm:text-base text-[#7A5161] leading-relaxed">
-            Have a question, feedback, partnership inquiry, or a privacy request about HeartNote?
-            Send us an email directly and we&apos;ll get back to you as soon as possible.
+            Have a question, bug report, feature suggestion, or a privacy/removal request about
+            HeartNote? Send us an email directly and we&apos;ll respond as soon as we can.
           </p>
         </div>
 
@@ -60,19 +74,39 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
           </a>
         </div>
 
-        <div className="pt-4 border-t border-[#F8DFE6] text-xs sm:text-sm text-[#8E6272] leading-relaxed">
-          Looking for information about data handling or advertising? Read our{' '}
+        <div className="space-y-2 text-sm text-[#5C3344] leading-relaxed">
+          <h2 className="font-display text-lg font-semibold text-[#3B1D2A]">
+            Requesting Proposal Link Removal
+          </h2>
+          <p>
+            If you created a proposal on another device or received a link you would like deleted,
+            include the proposal URL or its <code className="font-mono text-xs bg-[#FFF5F7] px-1.5 py-0.5 rounded">/p/</code> ID
+            in your email so we can locate and remove it from Cloud Firestore.
+          </p>
+        </div>
+
+        <div className="pt-4 border-t border-[#F8DFE6] text-xs sm:text-sm text-[#8E6272] leading-relaxed flex flex-wrap gap-x-4 gap-y-2">
+          <a
+            href="/about"
+            onClick={(e) => handleNavClick(e, '/about')}
+            className="font-semibold text-[#E13B67] underline underline-offset-2"
+          >
+            About HeartNote
+          </a>
           <a
             href="/privacy"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/privacy');
-            }}
+            onClick={(e) => handleNavClick(e, '/privacy')}
             className="font-semibold text-[#E13B67] underline underline-offset-2"
           >
             Privacy Policy
           </a>
-          .
+          <a
+            href="/terms"
+            onClick={(e) => handleNavClick(e, '/terms')}
+            className="font-semibold text-[#E13B67] underline underline-offset-2"
+          >
+            Terms &amp; Conditions
+          </a>
         </div>
       </section>
     </main>
